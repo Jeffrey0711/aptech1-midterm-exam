@@ -34,8 +34,6 @@ export default function Signup() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
-
-    // validate immediately
     const errorMsg = validateField(name, value);
     setErrors({ ...errors, [name]: errorMsg });
   };
@@ -49,10 +47,12 @@ export default function Signup() {
     e.preventDefault();
     if (isFormValid()) {
       console.log("Form submitted successfully:", formData);
+      navigate("/success"); 
     } else {
       console.log("Form has errors");
     }
   };
+
 
   return (
     <form onSubmit={handleSubmit}>
