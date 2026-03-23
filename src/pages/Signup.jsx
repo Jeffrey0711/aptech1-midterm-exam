@@ -10,65 +10,67 @@ export default function Signup() {
   });
   const [errors, setErrors] = useState({});
 
+  const nameRegex = /^[A-Za-z\s]{2,}$/;
+  const usernameRegex = /^[A-Za-z0-9_.-]+$/;
+  const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*\W).{8,16}$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  const validateField = (name, value) => {
+    switch (name) {
+      case "firstName":
+        return nameRegex.test(value) ? "" : "First name must be letters only, min 2 chars";
+      case "surname":
+        return nameRegex.test(value) ? "" : "Surname must be letters only, min 2 chars";
+      case "username":
+        return usernameRegex.test(value) ? "" : "Invalid username format";
+      case "password":
+        return passwordRegex.test(value) ? "" : "Password must be 8–16 chars, include uppercase, lowercase, number, special char";
+      case "email":
+        return emailRegex.test(value) ? "" : "Invalid email format";
+      default:
+        return "";
+    }
+  };
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+
+    // validate immediately
+    const errorMsg = validateField(name, value);
+    setErrors({ ...errors, [name]: errorMsg });
   };
 
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!/^[A-Za-z]{2,}$/.test(formData.firstName)) {
-      newErrors.firstName = "First name must be letters only, min 2 chars";
-    }
-    if (!/^[A-Za-z]{2,}$/.test(formData.surname)) {
-      newErrors.surname = "Surname must be letters only, min 2 chars";
-    }
-    if (!/^[A-Za-z0-9._-]+$/.test(formData.username)) {
-      newErrors.username = "Invalid username format";
-    }
-    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,16}$/.test(formData.password)) {
-      newErrors.password = "Password must be 8–16 chars, include uppercase, lowercase, number, special char";
-    }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {
-      newErrors.email = "Invalid email format";
-    }
-
-    return newErrors;
-};
+  const isFormValid = () => {
+    return Object.values(errors).every((err) => err === "") &&
+           Object.values(formData).every((val) => val !== "");
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-    } else {
+    if (isFormValid()) {
       console.log("Form submitted successfully:", formData);
+    } else {
+      console.log("Form has errors");
     }
   };
 
   return (
     <form onSubmit={handleSubmit}>
-      <div>
-        <input name="firstName" value={formData.firstName} onChange={handleChange} placeholder="First Name" />
-        {errors.firstName && <p style={{color:"red"}}>{errors.firstName}</p>}
-      </div>
-      <div>
-        <input name="surname" value={formData.surname} onChange={handleChange} placeholder="Surname" />
-        {errors.surname && <p style={{color:"red"}}>{errors.surname}</p>}
-      </div>
-      <div>
-        <input name="username" value={formData.username} onChange={handleChange} placeholder="Username" />
-        {errors.username && <p style={{color:"red"}}>{errors.username}</p>}
-      </div>
-      <div>
-        <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder="Password" />
-        {errors.password && <p style={{color:"red"}}>{errors.password}</p>}
-      </div>
-      <div>
-        <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Email" />
-        {errors.email && <p style={{color:"red"}}>{errors.email}</p>}
-      </div>
-      <button type="submit">Sign Up</button>
+      {["firstName","surname","username","password","email"].map((field) => (
+        <div key={field}>
+          <input
+            type={field === "password" ? "password" : field === "email" ? "email" : "text"}
+            name={field}
+            value={formData[field]}
+            onChange={handleChange}
+            placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
+            style={{ borderColor: errors[field] ? "red" : "black" }}
+          />
+          {errors[field] && <p style={{ color: "red" }}>{errors[field]}</p>}
+        </div>
+      ))}
+      <button type="submit" disabled={!isFormValid()}>Sign Up</button>
     </form>
   );
 }
+
